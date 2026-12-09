@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.justinharrisai/fenrir",
+  "description": "Lead hunter that never stalls: saturation-aware lanes, free sources first, CSV and JSON lead books.",
+  "repository": {
+    "url": "https://github.com/JustinHarrisAI/fenrir",
+    "source": "github"
+  },
+  "version": "0.6.1",
+  "packages": [
+    {
+      "registry_type": "pypi",
+      "identifier": "fenrir-hunt",
+      "version": "0.6.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtime_hint": "python3",
+      "package_arguments": [
+        {
+          "type": "positional",
+          "value": "-m"
+        },
+        {
+          "type": "positional",
+          "value": "fenrir.mcp_server"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+# Sample profile: a marketing agency that sells to dental and orthodontic practices around Denver.
+version: 1
+business: sample-dental-agency
+geography: {home: "Denver, CO", radius_mi: 20}
+budget_per_run_usd: 0
+suppress_domains: ["example-agency.test"]
+lanes:
+  - id: dental_practice
+    priority: 1
+    scope: local
+    why: "Practice owners buy patient-acquisition services directly"
+    terms: ["dentist", "dental office"]
+    osm: [{"amenity": "dentist"}]
+    areas: ["Denver, CO", "Aurora, CO"]
+    fit_tag: dental_practice
+    audience: buyer
+    titles: ["Owner", "Practice Owner", "Office Manager"]
+    exclude_name_regex: "university|county|aspen dental"
+    saturation: {window_runs: 3, min_new_unique_rate: 0.10, max_dupe_rate: 0.85}
+  - id: orthodontist
+    priority: 2
+    scope: local
+    why: "Orthodontists run larger marketing budgets than general practices"
+    terms: ["orthodontist"]
+    osm: [{"healthcare:speciality": "orthodontics"}]
+    areas: ["Denver, CO"]
+    fit_tag: orthodontist
+    audience: buyer
+    titles: ["Owner", "Orthodontist"]
+    exclude_name_regex: ""
+    saturation: {window_runs: 3, min_new_unique_rate: 0.10, max_dupe_rate: 0.85}
+  - id: national_dental_practice
+    priority: 3
+    scope: national
+    why: "When Denver is hunted out, open the next metro ranked by dentist density"
+    terms: ["dentist"]
+    osm: [{"amenity": "dentist"}]
+    naics: ["6212"]
+    fit_tag: dental_practice
+    audience: buyer
+    titles: ["Owner", "Practice Owner"]
+    exclude_name_regex: "university|county"
+    saturation: {window_runs: 3, min_new_unique_rate: 0.10, max_dupe_rate: 0.85}

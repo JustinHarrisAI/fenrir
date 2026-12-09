@@ -1,0 +1,28 @@
+name: release
+# Push a tag like v0.6.0: evals run, the single-file bundle is built and smoke-tested, and a GitHub release
+# is published with notes generated from the commits since the last tag and fenrir.pyz attached.
+on:
+  push:
+    tags: ["v*"]
+permissions: {contents: write}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env: {FENRIR_OFFLINE: "1", FENRIR_OSM: "0"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . && python -m unittest discover -s tests
+      - name: Version matches the tag
+        run: test "v$(python -c 'import fenrir; print(fenrir.__version__)')" = "$GITHUB_REF_NAME"
+      - name: Bundle and smoke-test it
+        run: |
+          python scripts/bundle.py
+          cd "$(mktemp -d)"
+          FENRIR_FIXTURES="$GITHUB_WORKSPACE/tests/fixtures" python "$GITHUB_WORKSPACE/dist/fenrir.pyz" hunt --profile "$GITHUB_WORKSPACE/profiles/dental-agency.yaml" --quiet
+          test "$(wc -l < fenrir-out/sample-dental-agency/leads.csv)" -gt 1
+      - name: Publish the release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create "$GITHUB_REF_NAME" dist/fenrir.pyz --generate-notes --title "Fenrir $GITHUB_REF_NAME"

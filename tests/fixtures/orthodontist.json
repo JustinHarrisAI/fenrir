@@ -1,0 +1,67 @@
+[
+ {
+  "name": "Straight Line Ortho 1",
+  "website": "https://straightlineortho1.test",
+  "phone": "+1 303 555 1000",
+  "email": "",
+  "address": "100 Main St",
+  "city": "Denver",
+  "region": "CO",
+  "postcode": "80202",
+  "lat": 39.7,
+  "lng": -104.9,
+  "category": "fixture"
+ },
+ {
+  "name": "Straight Line Ortho 2",
+  "website": "https://straightlineortho2.test",
+  "phone": "+1 303 555 1001",
+  "email": "",
+  "address": "101 Main St",
+  "city": "Denver",
+  "region": "CO",
+  "postcode": "80202",
+  "lat": 39.701,
+  "lng": -104.90100000000001,
+  "category": "fixture"
+ },
+ {
+  "name": "Straight Line Ortho 3",
+  "website": "https://straightlineortho3.test",
+  "phone": "+1 303 555 1002",
+  "email": "",
+  "address": "102 Main St",
+  "city": "Denver",
+  "region": "CO",
+  "postcode": "80202",
+  "lat": 39.702000000000005,
+  "lng": -104.902,
+  "category": "fixture"
+ },
+ {
+  "name": "Straight Line Ortho 4",
+  "website": "https://straightlineortho4.test",
+  "phone": "+1 303 555 1003",
+  "email": "",
+  "address": "103 Main St",
+  "city": "Denver",
+  "region": "CO",
+  "postcode": "80202",
+  "lat": 39.703,
+  "lng": -104.903,
+  "category": "fixture"
+ },
+ {
+  "name": "Straight Line Ortho 5",
+  "website": "https://straightlineortho5.test",
+  "phone": "+1 303 555 1004",
+  "email": "",
+  "address": "104 Main St",
+  "city": "Denver",
+  "region": "CO",
+  "postcode": "80202",
+  "lat": 39.704,
+  "lng": -104.90400000000001,
+  "category": "fixture"
+ }
+]

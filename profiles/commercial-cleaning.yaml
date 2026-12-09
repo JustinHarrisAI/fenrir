@@ -1,0 +1,31 @@
+# Sample profile: a commercial cleaning company that sells to offices and property managers in Phoenix.
+version: 1
+business: sample-commercial-cleaning
+geography: {home: "Phoenix, AZ", radius_mi: 25}
+budget_per_run_usd: 0
+suppress_domains: []
+lanes:
+  - id: property_manager
+    priority: 1
+    scope: local
+    why: "Property managers buy cleaning for many buildings at once"
+    terms: ["property management company"]
+    osm: [{"office": "property_management"}]
+    areas: ["Phoenix, AZ", "Scottsdale, AZ"]
+    fit_tag: property_manager
+    audience: buyer
+    titles: ["Owner", "Property Manager", "Facilities Manager"]
+    exclude_name_regex: "apartments for rent"
+    saturation: {window_runs: 3, min_new_unique_rate: 0.10, max_dupe_rate: 0.85}
+  - id: medical_office
+    priority: 2
+    scope: local
+    why: "Clinics need nightly cleaning to a written standard"
+    terms: ["medical office", "clinic"]
+    osm: [{"amenity": "doctors"}, {"amenity": "clinic"}]
+    areas: ["Phoenix, AZ"]
+    fit_tag: medical_office
+    audience: buyer
+    titles: ["Practice Manager", "Office Manager", "Owner"]
+    exclude_name_regex: "hospital|emergency"
+    saturation: {window_runs: 3, min_new_unique_rate: 0.10, max_dupe_rate: 0.85}

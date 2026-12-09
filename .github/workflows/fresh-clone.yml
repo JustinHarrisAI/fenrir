@@ -1,0 +1,40 @@
+name: fresh-clone
+# A stranger's first five minutes: clone, install, onboard each sample profile, hunt with no keys.
+on:
+  push: {branches: [main]}
+  schedule: [{cron: "17 14 * * *"}]
+  workflow_dispatch:
+jobs:
+  stranger:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [dental-agency, commercial-cleaning]
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Clone fresh (no checkout action, no cache)
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          cd "$RUNNER_TEMP"
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" fenrir
+      - name: Install and onboard
+        working-directory: ${{ runner.temp }}/fenrir
+        run: |
+          python -m venv .venv && . .venv/bin/activate
+          pip install -e .
+          fenrir onboard --from profiles/${{ matrix.profile }}.yaml --out business-profile.yaml
+      - name: Hunt with no keys (live OpenStreetMap)
+        working-directory: ${{ runner.temp }}/fenrir
+        run: |
+          . .venv/bin/activate
+          env | grep -E '^(APIFY|HIGHLEVEL|HUBSPOT|INSTANTLY|SMARTLEAD)' && exit 1 || true
+          for try in 1 2 3; do
+            FENRIR_RUN_SECONDS=600 FENRIR_MAX_PASSES=6 fenrir hunt --profile business-profile.yaml --quiet && break; echo "attempt $try: no query succeeded"
+            sleep 60
+          done
+          rows=$(($(wc -l < fenrir-out/*/leads.csv) - 1))
+          echo "leads: $rows"
+          test "$rows" -gt 0
+          fenrir plan --profile business-profile.yaml | head -20

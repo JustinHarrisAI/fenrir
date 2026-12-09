@@ -1,0 +1,87 @@
+[
+ {
+  "name": "Valley Family Clinic 1",
+  "website": "https://valleyfamilyclinic1.test",
+  "phone": "+1 303 555 1000",
+  "email": "",
+  "address": "100 Main St",
+  "city": "Phoenix",
+  "region": "AZ",
+  "postcode": "80202",
+  "lat": 39.7,
+  "lng": -104.9,
+  "category": "fixture"
+ },
+ {
+  "name": "Valley Family Clinic 2",
+  "website": "https://valleyfamilyclinic2.test",
+  "phone": "+1 303 555 1001",
+  "email": "",
+  "address": "101 Main St",
+  "city": "Phoenix",
+  "region": "AZ",
+  "postcode": "80202",
+  "lat": 39.701,
+  "lng": -104.90100000000001,
+  "category": "fixture"
+ },
+ {
+  "name": "Valley Family Clinic 3",
+  "website": "https://valleyfamilyclinic3.test",
+  "phone": "+1 303 555 1002",
+  "email": "",
+  "address": "102 Main St",
+  "city": "Phoenix",
+  "region": "AZ",
+  "postcode": "80202",
+  "lat": 39.702000000000005,
+  "lng": -104.902,
+  "category": "fixture"
+ },
+ {
+  "name": "Valley Family Clinic 4",
+  "website": "https://valleyfamilyclinic4.test",
+  "phone": "+1 303 555 1003",
+  "email": "",
+  "address": "103 Main St",
+  "city": "Phoenix",
+  "region": "AZ",
+  "postcode": "80202",
+  "lat": 39.703,
+  "lng": -104.903,
+  "category": "fixture"
+ },
+ {
+  "name": "Valley Family Clinic 5",
+  "website": "https://valleyfamilyclinic5.test",
+  "phone": "+1 303 555 1004",
+  "email": "",
+  "address": "104 Main St",
+  "city": "Phoenix",
+  "region": "AZ",
+  "postcode": "80202",
+  "lat": 39.704,
+  "lng": -104.90400000000001,
+  "category": "fixture"
+ },
+ {
+  "name": "Valley Family Clinic 6",
+  "website": "https://valleyfamilyclinic6.test",
+  "phone": "+1 303 555 1005",
+  "email": "",
+  "address": "105 Main St",
+  "city": "Phoenix",
+  "region": "AZ",
+  "postcode": "80202",
+  "lat": 39.705000000000005,
+  "lng": -104.905,
+  "category": "fixture"
+ },
+ {
+  "name": "Valley Emergency Hospital",
+  "website": "https://veh.test",
+  "phone": "+1 602 555 9100",
+  "city": "Phoenix",
+  "region": "AZ"
+ }
+]

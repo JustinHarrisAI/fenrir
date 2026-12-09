@@ -1,0 +1,49 @@
+name: evals
+on: [push, pull_request]
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: pip install -e .
+      - name: Fixture evals (no keys, no network)
+        run: python -m unittest discover -s tests -v
+  channels:
+    # One smoke test per way to run Fenrir: CLI, single file, MCP server, Claude Code plugin manifest.
+    runs-on: ubuntu-latest
+    env: {FENRIR_OFFLINE: "1", FENRIR_OSM: "0"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e .
+      - name: CLI
+        run: |
+          cd "$(mktemp -d)"
+          FENRIR_FIXTURES="$GITHUB_WORKSPACE/tests/fixtures" fenrir hunt --profile "$GITHUB_WORKSPACE/profiles/dental-agency.yaml" --quiet
+          test "$(wc -l < fenrir-out/sample-dental-agency/leads.csv)" -gt 1
+      - name: Single file
+        run: |
+          python scripts/bundle.py
+          cd "$(mktemp -d)"
+          FENRIR_FIXTURES="$GITHUB_WORKSPACE/tests/fixtures" python "$GITHUB_WORKSPACE/dist/fenrir.pyz" hunt --profile "$GITHUB_WORKSPACE/profiles/dental-agency.yaml" --quiet
+          test "$(wc -l < fenrir-out/sample-dental-agency/leads.csv)" -gt 1
+      - name: MCP server (stdio handshake, tools/list, one hunt)
+        run: FENRIR_FIXTURES="$GITHUB_WORKSPACE/tests/fixtures" python scripts/smoke_mcp.py
+      - name: Plugin and registry manifests
+        run: python scripts/check_manifests.py
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: gitleaks over the full history
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz -C /usr/local/bin gitleaks
+          gitleaks detect --source . --redact --exit-code 1

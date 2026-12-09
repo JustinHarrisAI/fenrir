@@ -1,0 +1,20 @@
+{
+  "name": "fenrir",
+  "version": "0.6.1",
+  "description": "Lead hunter that never stalls: saturation-aware lanes, free sources first, CSV and JSON lead books.",
+  "author": {
+    "name": "Justin Harris AI Consulting",
+    "url": "https://justinharris.ai"
+  },
+  "homepage": "https://github.com/JustinHarrisAI/fenrir",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": {
+    "fenrir": {
+      "command": "sh",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/mcp.sh"
+      ]
+    }
+  }
+}

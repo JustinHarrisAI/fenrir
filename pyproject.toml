@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fenrir-hunt"
+version = "0.6.1"
+description = "A lead hunter that never stalls: free sources first, saturation-aware lanes, CSV and JSON lead books."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["pyyaml>=6"]
+
+[project.scripts]
+fenrir = "fenrir.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fenrir*"]
+exclude = ["fenrir_jhai*"]
