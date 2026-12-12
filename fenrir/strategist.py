@@ -61,6 +61,18 @@ def areas_for(profile, lane, state) -> list:
     return out
 
 
+def is_osm_pass(pass_id: str) -> bool:
+    """OSM (and the offline fixture standing in for it) is map-circle based; every other source is text based."""
+    return pass_id.split("|", 1)[0] in ("osm", "fixture")
+
+
+def pending_passes(all_passes, runs, lane_id, area) -> list:
+    """Configured passes with no successful run yet for this lane-area (an errored pass is still pending)."""
+    done = {r.get("pass") for r in runs
+            if r.get("lane") == lane_id and r.get("area") == area and r.get("status") == "ok"}
+    return [p for p in all_passes if p not in done]
+
+
 def _miles(a, b):
     from .geo import miles_between
     return miles_between(a, b)
@@ -79,12 +91,24 @@ def next_target(profile, store, passes_for, exclude=frozenset()) -> dict | None:
         worked = False
         for lane in profile.lanes:
             for area in areas_for(profile, lane, st):
-                if (lane.id, area) in sat_set:
-                    continue
                 if (lane.id, area) in exclude:
                     worked = True
                     continue
-                inside = covered_by(lane, area, runs, st.get("radius_mi", profile.radius_mi))
+                pending = pending_passes(passes_for(lane, area), runs, lane.id, area)
+                if (lane.id, area) in sat_set:
+                    if not pending:
+                        continue
+                    # The pass list grew since this lane-area saturated (for example Maps passes added after an
+                    # OSM-only pass): the new passes have not run, so the old numbers say nothing about them.
+                    sat_set.discard((lane.id, area))
+                    moves.append({"ts": _now(), "lane": lane.id, "area": area, "decision": "lane reopened",
+                                  "reason": f"{len(pending)} configured pass(es) have not run here yet, e.g. {pending[0]}",
+                                  "numbers": {"pending": len(pending)}})
+                # Overlap is judged on OSM ground only: Maps (gosom) queries are text ("term near <area>"), so a
+                # nearby hunted area never makes them duplicates. Skip an area only when nothing but OSM is left.
+                inside = None
+                if pending and all(is_osm_pass(p) for p in pending):
+                    inside = covered_by(lane, area, runs, st.get("radius_mi", profile.radius_mi))
                 if inside:
                     sat_set.add((lane.id, area))
                     moves.append({"ts": _now(), "lane": lane.id, "area": area, "decision": "area covered",
@@ -94,6 +118,8 @@ def next_target(profile, store, passes_for, exclude=frozenset()) -> dict | None:
                     continue
                 stats = lane_stats(runs, lane.id, area, lane.saturation["window_runs"])
                 is_sat, why = saturated(stats, lane.saturation, passes_for(lane, area))
+                if is_sat and pending and any(not is_osm_pass(p) for p in pending) and stats["passes_done"]:
+                    is_sat = False  # unmeasured Maps passes are still to run; low rates so far came from other passes
                 if is_sat:
                     sat_set.add((lane.id, area))
                     moves.append(_move(lane, area, "lane saturated", why, stats))
@@ -137,6 +163,10 @@ def covered_by(lane, area, runs, radius_mi):
     for r in runs:
         a = r.get("area")
         if r.get("lane") != lane.id or not a or a == area or a.startswith("metro:"):
+            continue
+        # Only a pass that ran and returned counts as hunted ground: an errored pass (Overpass timeout) found
+        # nothing, and a Maps (gosom) pass is text based, so neither makes a neighbour a duplicate.
+        if r.get("status", "ok") != "ok" or not is_osm_pass(r.get("pass", "")):
             continue
         m = re.search(r"\|r([\d.]+)$", r.get("pass", ""))
         if m:

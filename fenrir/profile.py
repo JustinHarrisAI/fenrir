@@ -32,6 +32,16 @@ class Lane:
     why: str = ""
     saturation: dict = field(default_factory=lambda: dict(DEFAULT_SATURATION))
 
+    @property
+    def require_website(self) -> bool:
+        """teardown_filter.require_website: true drops targets with no usable website URL. Default false."""
+        return bool((self.teardown_filter or {}).get("require_website", False))
+
+    @property
+    def max_score(self) -> int | float:
+        """teardown_filter.max_score: targets scoring above it are skipped. Default 50."""
+        return (self.teardown_filter or {}).get("max_score", 50)
+
     def excluded(self, name: str) -> bool:
         return bool(self.exclude_name_regex) and re.search(self.exclude_name_regex, name or "", re.I) is not None
 

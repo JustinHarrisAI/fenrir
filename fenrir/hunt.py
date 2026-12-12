@@ -71,6 +71,8 @@ def run(profile, store, max_seconds=None, max_passes=None, log=print) -> dict:
         st = store.state()
         done = strategist.lane_stats(store.runs(), lane.id, area, 10**6)["passes_done"]
         todo = [p for p in passes(lane, radius(), srcs) if p not in done]
+        if strategist.covered_by(lane, area, store.runs(), radius()):  # overlap holds for OSM only, never Maps
+            todo = [p for p in todo if not strategist.is_osm_pass(p)]
         log(f"LANE {lane.id} in {area}: {len(todo)} queries to run")
         c = circle_for(area, radius(), st)
         for p in todo:
@@ -116,8 +118,12 @@ def run(profile, store, max_seconds=None, max_passes=None, log=print) -> dict:
                     continue
                 seen_batch.update(ks)
                 fresh.append(ld)
+            if lane.require_website:  # no website means sitescore 0, which would flood the queue
+                sited = [ld for ld in fresh if domain(ld.get("website", ""))]
+                row["dropped"] += len(fresh) - len(sited)
+                fresh = sited
             if lane.teardown_filter and os.environ.get("FENRIR_SITESCORE", "1") != "0":
-                cap = lane.teardown_filter.get("max_score", 50)
+                cap = lane.max_score
                 weak = []
                 for ld in fresh:
                     sc = sitescore.score(ld.get("website", "")) if not os.environ.get("FENRIR_FIXTURES") else {"score": ld.get("teardown_score", 0)}
