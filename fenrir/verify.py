@@ -12,11 +12,31 @@ import os
 import urllib.parse
 import urllib.request
 from functools import lru_cache
+from pathlib import Path
 
 from .filters import EMAIL
 
-DISPOSABLE = {"mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com", "yopmail.com",
-              "trashmail.com", "sharklasers.com", "getnada.com", "dispostable.com", "maildrop.cc"}
+# Vendored copy of the community list (CC0): github.com/disposable-email-domains/disposable-email-domains,
+# refreshed by hand with the `curl` line in references/disposable-domains.md. A few extras stay inline.
+_EXTRA = {"mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com", "yopmail.com",
+          "trashmail.com", "sharklasers.com", "getnada.com", "dispostable.com", "maildrop.cc"}
+
+
+def _load() -> frozenset:
+    f = Path(__file__).parent / "data" / "disposable_domains.txt"
+    names = {x.strip().lower() for x in f.read_text().splitlines()} if f.exists() else set()
+    return frozenset(names | _EXTRA)
+
+
+DISPOSABLE = _load()
+
+
+def is_disposable(dom: str) -> bool:
+    """True for a listed domain or any subdomain of one (mail.example-trash.com when example-trash.com is listed)."""
+    parts = dom.lower().strip(".").split(".")
+    return any(".".join(parts[i:]) in DISPOSABLE for i in range(len(parts) - 1))
+
+
 RESOLVERS = ["https://cloudflare-dns.com/dns-query", "https://dns.google/resolve"]
 
 
@@ -54,7 +74,7 @@ def check(email: str) -> str:
     if not EMAIL.fullmatch(e):
         return "bad_syntax"
     dom = e.split("@", 1)[1]
-    if dom in DISPOSABLE:
+    if is_disposable(dom):
         return "disposable"
     ok = mx(dom)
     return "unchecked" if ok is None else ("mx_ok" if ok else "no_mx")

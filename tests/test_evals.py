@@ -181,6 +181,9 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(verify.check("a@nowhere.invalid"), "no_mx")
         self.assertEqual(verify.check("a@mailinator.com"), "disposable")
         self.assertEqual(verify.check("not an address"), "bad_syntax")
+        self.assertEqual(verify.check("a@0-mail.com"), "disposable")      # vendored community list
+        self.assertEqual(verify.check("a@x.0-mail.com"), "disposable")    # subdomain of a listed domain
+        self.assertEqual(verify.check("a@gmail.com"), "mx_ok")
         ld = verify.apply({"email": "x@gone.invalid", "generic_email": "info@smile.test"})
         self.assertEqual((ld["email"], ld["email_status"], ld["generic_status"]), ("", "no_mx", "mx_ok"))
 
